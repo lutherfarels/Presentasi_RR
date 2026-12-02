@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Soal Round Robin CPU – Kelompok 1</title>
+<style>
+:root{--u:1vh;--w:1vw;--bg:#050914;--sf:rgba(10,22,44,.86);--tx:#eaf3ff;--mu:#9bb0cc;--ac:#00e5ff;--ac2:#ff3df0;--ac3:#a6ff4d;--bd:rgba(0,229,255,.32);--hd:#071a33;--gl:rgba(0,229,255,.28);--gl2:rgba(255,61,240,.24);--th:#0d3556;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#eaf3ff;--sf:rgba(255,255,255,.9);--tx:#0c1b33;--mu:#4d6584;--ac:#0077c8;--ac2:#c0179e;--ac3:#2c8a00;--bd:rgba(0,119,200,.38);--hd:#dcebff;--gl:rgba(0,119,200,.2);--gl2:rgba(192,23,158,.16);--th:#cfe6ff}}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--tx);font-family:"Segoe UI",system-ui,-apple-system,Roboto,Helvetica,Arial,sans-serif}
+body::before{content:"";position:fixed;inset:0;background:radial-gradient(ellipse at 15% 10%,var(--gl2),transparent 55%),radial-gradient(ellipse at 90% 90%,var(--gl),transparent 55%);z-index:0}
+body::after{content:"";position:fixed;inset:0;background-image:linear-gradient(var(--bd) 1px,transparent 1px),linear-gradient(90deg,var(--bd) 1px,transparent 1px);background-size:48px 48px;opacity:.12;z-index:0;pointer-events:none;mask-image:radial-gradient(ellipse at center,#000 30%,transparent 80%);-webkit-mask-image:radial-gradient(ellipse at center,#000 30%,transparent 80%)}
+#bg{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+#hud{position:absolute;right:0;top:0;z-index:3;padding:8px 18px;font-size:11px;font-weight:700;letter-spacing:.16em;color:var(--ac2);pointer-events:none}
+#deck{position:relative;z-index:1;height:calc(100% - 52px);overflow:hidden}
+.s{position:absolute;inset:0;padding:clamp(30px,calc(var(--u)*5.5),56px) clamp(16px,calc(var(--w)*5),64px) clamp(12px,calc(var(--u)*2),24px);overflow:auto;opacity:0;visibility:hidden;transform:translateX(40px) scale(.98);filter:blur(6px);transition:opacity .55s,transform .55s,visibility .55s,filter .55s;display:flex;flex-direction:column;justify-content:center}
+.s.on{opacity:1;visibility:visible;transform:none;filter:none}
+.s.pv{transform:translateX(-40px) scale(.98)}
+.s::after{content:attr(data-n);position:absolute;right:3vw;bottom:1vh;font-weight:900;font-size:clamp(60px,16vh,170px);color:transparent;-webkit-text-stroke:1px var(--bd);opacity:.3;pointer-events:none;z-index:-1}
+.tag{display:inline-block;align-self:flex-start;font-size:clamp(10px,calc(var(--u)*1.5),13px);font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--ac2);border:1px solid var(--ac2);padding:.3em .85em;border-radius:3px}
+h1{font-size:clamp(28px,calc(var(--u)*6.2),60px);line-height:1.1;font-weight:800;margin:.3em 0;color:var(--ac)}
+h2{font-size:clamp(19px,calc(var(--u)*3.6),34px);line-height:1.2;font-weight:700;margin:.3em 0 .1em;color:var(--tx);position:relative;padding-left:.65em}
+h2::before{content:"";position:absolute;left:0;top:.1em;bottom:.1em;width:4px;background:linear-gradient(var(--ac),var(--ac2));box-shadow:0 0 10px var(--ac)}
+.sub{color:var(--mu);font-size:clamp(13px,calc(var(--u)*2.1),19px);margin-bottom:clamp(8px,calc(var(--u)*1.6),16px)}
+p,li{font-size:clamp(13px,calc(var(--u)*2.2),20px);line-height:1.45}
+ul{list-style:none;padding-left:0}
+li{margin:.25em 0;padding-left:1.2em;position:relative}
+ul li::before{content:"\25B8";position:absolute;left:0;color:var(--ac)}
+ol{padding-left:1.4em}ol li{padding-left:.2em}ol li::marker{color:var(--ac2);font-weight:700}
+b{color:var(--ac)}
+.g{display:grid;gap:clamp(8px,calc(var(--u)*1.6),16px)}
+.g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr))}
+.c{position:relative;background:var(--sf);border:1px solid var(--bd);border-radius:6px;padding:clamp(8px,calc(var(--u)*1.6),16px) clamp(10px,calc(var(--w)*1.4),18px);box-shadow:0 0 16px var(--gl);transition:transform .25s,box-shadow .25s}
+.c::before,.c::after{content:"";position:absolute;width:14px;height:14px;border:2px solid var(--ac);pointer-events:none}
+.c::before{top:-2px;left:-2px;border-right:0;border-bottom:0}
+.c::after{bottom:-2px;right:-2px;border-left:0;border-top:0}
+.c:hover{transform:translateY(-3px);box-shadow:0 0 26px var(--gl)}
+.c.o{border-color:rgba(255,61,240,.5);box-shadow:0 0 16px var(--gl2)}
+.c.o::before,.c.o::after{border-color:var(--ac2)}
+.c h3{font-size:clamp(13px,calc(var(--u)*2.1),18px);font-weight:700;color:var(--ac);margin-bottom:.4em}
+.c.o h3{color:var(--ac2)}
+.c.o li::before{color:var(--ac2)}
+.c p,.c li{font-size:clamp(12px,calc(var(--u)*1.95),17px)}
+.cover{align-items:flex-start}
+.cover h1{font-size:clamp(30px,calc(var(--u)*7),68px)}
+.cover .sub{color:var(--ac3);font-weight:600;font-size:clamp(14px,calc(var(--u)*2.3),21px)}
+.cover::before{content:"";position:absolute;right:6vw;top:50%;width:min(34vw,360px);aspect-ratio:1;transform:translateY(-50%);border-radius:50%;border:2px dashed var(--ac);box-shadow:0 0 40px var(--gl),inset 0 0 40px var(--gl2);animation:spin 28s linear infinite;opacity:.5;pointer-events:none;z-index:-1}
+.cover[style*="center"]::before{right:auto;left:50%;animation:spin2 28s linear infinite}
+.tw{overflow-x:auto;border:1px solid var(--bd);border-radius:6px;box-shadow:0 0 16px var(--gl)}
+table{border-collapse:collapse;width:100%;background:var(--sf);font-size:clamp(11px,calc(var(--u)*1.85),16px)}
+th,td{border:1px solid var(--bd);padding:.45em .65em;text-align:left;vertical-align:top}
+th{background:var(--th);color:var(--ac);font-weight:700}
+td:first-child{color:var(--ac3);font-weight:600}
+tr:hover td{background:rgba(0,229,255,.07)}
+.lay{display:flex;flex-direction:column;gap:8px;max-width:520px}
+.lay div{padding:.6em .9em;border-radius:6px;border:1px solid var(--bd);background:var(--sf);font-size:clamp(12px,calc(var(--u)*1.95),17px);box-shadow:0 0 12px var(--gl);border-left:4px solid var(--ac)}
+.lay div:nth-child(2){border-left-color:var(--ac3)}.lay div:nth-child(1){border-left-color:var(--ac2)}
+#bar{position:fixed;left:0;right:0;bottom:0;height:52px;padding:0 12px env(safe-area-inset-bottom,0px);display:flex;align-items:center;gap:10px;background:var(--sf);border-top:1px solid var(--bd);box-shadow:0 -4px 24px var(--gl);z-index:5}
+#bar button{border:1px solid var(--ac);background:transparent;color:var(--ac);border-radius:4px;min-width:42px;height:34px;font-size:15px;cursor:pointer;padding:0 8px;transition:.2s}
+#bar button:hover{background:var(--ac);color:var(--bg);box-shadow:0 0 14px var(--ac)}
+#bar button:disabled{opacity:.5;cursor:wait}
+#pdf{display:none;font-size:13px!important;font-weight:700}
+#pg{flex:1;height:6px;border-radius:3px;background:var(--bd);overflow:hidden}
+#pg i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--ac),var(--ac2));box-shadow:0 0 12px var(--ac);transition:width .5s}
+#no{font-size:13px;font-weight:700;color:var(--ac);min-width:70px;text-align:center}
+.s.on .c,.s.on .lay div,.s.on .tw,.s.on .tag,.s.on h1,.s.on h2,.s.on .sub,.s.on p,.s.on .g>div{animation:rise .6s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--d,0)*70ms)}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+@keyframes spin{to{transform:translateY(-50%) rotate(360deg)}}
+@keyframes spin2{to{transform:translate(-50%,-50%) rotate(360deg)}}
+#cap{position:fixed;left:-10000px;top:0;width:1280px;height:720px;--u:7.2px;--w:12.8px;overflow:hidden;pointer-events:none;color:var(--tx);background:radial-gradient(ellipse at 15% 10%,var(--gl2),transparent 55%),radial-gradient(ellipse at 90% 90%,var(--gl),transparent 55%),var(--bg)}
+#cap .s{opacity:1;visibility:visible;transform:none;filter:none;transition:none}
+#cap .s::before,#cap .s::after{display:none}
+#cap .c{box-shadow:none;transition:none}
+#cap .pn{position:absolute;right:20px;bottom:10px;font-size:13px;font-weight:600;color:var(--mu)}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+:root{--bg:#06120d;--sf:rgba(10,30,22,.9);--tx:#effaf3;--mu:#a6c4b4;--ac:#b9f24a;--ac2:#ff7a6b;--ac3:#6fd3ff;--c4:#ffd24a;--c5:#c4a6ff;--bd:rgba(185,242,74,.32);--gl:rgba(185,242,74,.18);--gl2:rgba(255,122,107,.22);--th:#14402c}
+@media(prefers-color-scheme:light){:root:not([data-theme="dark"]){--bg:#f1f8ec;--sf:rgba(255,255,255,.93);--tx:#10231a;--mu:#4c6657;--ac:#3a7a00;--ac2:#c2410c;--ac3:#0369a1;--c4:#a16207;--c5:#6d28d9;--bd:rgba(58,122,0,.38);--gl:rgba(58,122,0,.14);--gl2:rgba(194,65,12,.14);--th:#dcebd2}}
+body::after{background-image:repeating-linear-gradient(45deg,var(--bd) 0 1px,transparent 1px 26px);background-size:auto;opacity:.16}
+.c{border-radius:4px 22px 4px 22px}
+.c::before{top:auto;left:auto;bottom:-2px;right:auto;left:-2px;border:2px solid var(--ac);border-top:0;border-right:0}
+.c::after{top:-2px;right:-2px;bottom:auto;left:auto;border:2px solid var(--ac);border-bottom:0;border-left:0}
+.c.o::before,.c.o::after{border-color:var(--ac2)}
+.c h3{text-transform:none;letter-spacing:.02em}
+tr:hover td{background:rgba(185,242,74,.08)}
+td:first-child{color:var(--ac3)}
+.cover::before{border-radius:16%;border:2px solid var(--ac);animation:spin 50s linear infinite;box-shadow:0 0 0 24px var(--gl2),0 0 0 25px var(--bd),0 0 50px var(--gl)}
+.eq{font-family:"Cambria Math",Cambria,Georgia,serif;font-size:clamp(13px,calc(var(--u)*2.3),21px);line-height:1.9}
+.eq b{color:var(--ac2)}
+.fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;margin:0 .2em;line-height:1.25}
+.fr i{font-style:normal;padding:0 .35em}.fr i:first-child{border-bottom:1px solid currentColor}
+.gt{display:flex;margin:1.2em .6em 2.2em .3em}
+.gt>div{flex:var(--w) 1 0;min-width:0;border:1px solid var(--bd);background:var(--sf);text-align:center;padding:.55em 0;font-weight:700;font-size:clamp(10px,calc(var(--u)*1.9),17px);position:relative}
+.gt>div span{position:absolute;left:0;bottom:-1.7em;transform:translateX(-50%);font-size:clamp(9px,calc(var(--u)*1.5),13px);font-weight:600;color:var(--mu)}
+.gt>div span.e{left:auto;right:0;transform:translateX(50%)}
+.p1{border-bottom:4px solid var(--ac)!important}.p2{border-bottom:4px solid var(--ac2)!important}.p3{border-bottom:4px solid var(--ac3)!important}.p4{border-bottom:4px solid var(--c4)!important}.p5{border-bottom:4px solid var(--c5)!important}
+.big{font-size:clamp(22px,calc(var(--u)*5),48px);font-weight:800;color:var(--ac);line-height:1.1}
+</style>
+</head>
+<body>
+<canvas id="bg"></canvas>
+<main id="deck">
+<div id="hud">KELOMPOK 1 · UNIMED</div>
+<section class="s cover"><div class="tag">Mata Kuliah Sistem Operasi</div>
+<h1>Soal dan Penyelesaian Algoritma Penjadualan CPU Round Robin</h1>
+<div class="sub">Pembahasan lima soal · Kelompok 1</div>
+<div class="g g2" style="max-width:760px"><div><p><b>Disusun oleh</b></p><ul><li>Muhammad Ridho Reyhan — 4252550013</li><li>Alya Nazwa M — 4253550023</li><li>Nikita Anastasya — 4253550035</li><li>Farel Luther Siagian — 4253250041</li></ul></div>
+<div><p><b>Dosen Pengampu</b></p><p>Zulfahmi Indra, S.Si., M.Cs.</p><p style="margin-top:.6em">Program Studi Ilmu Komputer<br>FMIPA, Universitas Negeri Medan · 2026</p></div></div></section>
+<section class="s"><div class="tag">Gambaran Umum</div><h2>Peta Lima Soal</h2><div class="sub">Rujukan: Bab II, sub-bab 2.7.5 dan 2.11.3</div>
+<div class="tw"><table><tr><th>Soal</th><th>Rujukan</th><th>Yang dicari</th><th>Rumus utama</th></tr>
+<tr><td>1</td><td>2.11.3 No. 4, hal. 87</td><td>Gantt Chart (q = 1 ms)</td><td>Total BT = jumlah semua BT</td></tr>
+<tr><td>2</td><td>2.11.3 No. 5, hal. 87</td><td>WT tiap proses dan AWT</td><td>WT = CT − AT − BT</td></tr>
+<tr><td>3</td><td>2.7.5 Gambar 2-34, hal. 76</td><td>TAT, WT, rata-rata (q = 20 ms)</td><td>TAT = CT − AT; WT = TAT − BT</td></tr>
+<tr><td>4</td><td>2.7.5 Gambar 2-35, hal. 76</td><td>Jumlah context switch (CS)</td><td>CS = ⌈T/q⌉ − 1</td></tr>
+<tr><td>5</td><td>2.7.5, hal. 75–76</td><td>Bagian waktu CPU dan WT maksimum</td><td>P<sub>CPU</sub> = 1/n; WT<sub>maks</sub> = (n−1)×q</td></tr></table></div></section>
+<section class="s"><div class="tag">Soal 1 · Bab II 2.11.3 No. 4, hal. 87</div><h2>Gantt Chart Round Robin (q = 1 ms)</h2><div class="sub">Lima proses datang pada t = 0; gambarkan Gantt Chart eksekusinya</div>
+<div class="g g2"><div class="c "><h3>Diketahui</h3><div class="tw"><table><tr><th>Proses</th><th>P1</th><th>P2</th><th>P3</th><th>P4</th><th>P5</th></tr><tr><td>AT (ms)</td><td>0</td><td>0</td><td>0</td><td>0</td><td>0</td></tr><tr><td>BT (ms)</td><td>10</td><td>1</td><td>2</td><td>1</td><td>5</td></tr></table></div><p style="margin-top:.6em">Time quantum <b>q = 1 ms</b></p></div><div class="c o"><h3>Ditanya</h3><p>Gantt Chart Round Robin</p></div></div>
+<div class="c o" style="margin-top:1.2vh"><h3>Rumus · Total BT</h3><div class="eq">Total BT = BT(P1)+BT(P2)+BT(P3)+BT(P4)+BT(P5)<br>= 10 + 1 + 2 + 1 + 5 = <b>19 ms</b></div></div></section>
+<section class="s"><div class="tag">Soal 1 · Penyelesaian</div><h2>Gantt Chart: 19 Satuan Waktu</h2><div class="sub">Tiap proses mendapat giliran 1 ms secara bergantian; proses yang selesai keluar dari antrean</div><div class="gt"><div class="p1" style="--w:1">P1<span>0</span></div><div class="p2" style="--w:1">P2<span>1</span></div><div class="p3" style="--w:1">P3<span>2</span></div><div class="p4" style="--w:1">P4<span>3</span></div><div class="p5" style="--w:1">P5<span>4</span></div><div class="p1" style="--w:1">P1<span>5</span></div><div class="p3" style="--w:1">P3<span>6</span></div><div class="p5" style="--w:1">P5<span>7</span></div><div class="p1" style="--w:1">P1<span>8</span></div><div class="p5" style="--w:1">P5<span>9</span></div><div class="p1" style="--w:1">P1<span>10</span></div><div class="p5" style="--w:1">P5<span>11</span></div><div class="p1" style="--w:1">P1<span>12</span></div><div class="p5" style="--w:1">P5<span>13</span></div><div class="p1" style="--w:1">P1<span>14</span></div><div class="p1" style="--w:1">P1<span>15</span></div><div class="p1" style="--w:1">P1<span>16</span></div><div class="p1" style="--w:1">P1<span>17</span></div><div class="p1" style="--w:1">P1<span>18</span><span class="e">19</span></div></div>
+<div class="g g3"><div class="c "><h3>Putaran 1 (0–5)</h3><p>P1, P2, P3, P4, P5 masing-masing 1 ms. P2 dan P4 selesai.</p></div><div class="c o"><h3>Putaran 2–5 (5–14)</h3><p>P1, P3, P5 lalu P1, P5 berulang. P3 selesai di 7, P5 selesai di 14.</p></div><div class="c "><h3>Sisa (14–19)</h3><p>Hanya P1 yang tersisa dan berjalan hingga selesai di 19 ms.</p></div></div></section>
+<section class="s"><div class="tag">Soal 2 · Bab II 2.11.3 No. 5, hal. 87</div><h2>Waiting Time dan Average Waiting Time</h2><div class="sub">Data Tabel 2-1: P1 = 10, P2 = 1, P3 = 2, P4 = 1, P5 = 5 ms; AT = 0; q = 1 ms; n = 5</div>
+<div class="g g2"><div class="tw"><table><tr><th>Proses</th><th>BT</th><th>CT</th><th>WT = CT − AT − BT</th></tr><tr><td>P1</td><td>10</td><td>19</td><td>19−0−10 = <b>9 ms</b></td></tr><tr><td>P2</td><td>1</td><td>2</td><td>2−0−1 = <b>1 ms</b></td></tr><tr><td>P3</td><td>2</td><td>7</td><td>7−0−2 = <b>5 ms</b></td></tr><tr><td>P4</td><td>1</td><td>4</td><td>4−0−1 = <b>3 ms</b></td></tr><tr><td>P5</td><td>5</td><td>14</td><td>14−0−5 = <b>9 ms</b></td></tr></table></div>
+<div class="c o"><h3>Average Waiting Time</h3><div class="eq">AWT = <span class="fr"><i>WT(P1)+…+WT(P5)</i><i>n</i></span><br>= <span class="fr"><i>9+1+5+3+9</i><i>5</i></span> = <span class="fr"><i>27</i><i>5</i></span><br>= <b>5,4 ms</b></div></div></div></section>
+<section class="s"><div class="tag">Soal 3 · Bab II 2.7.5 Gambar 2-34, hal. 76</div><h2>TAT dan WT dengan q = 20 ms</h2><div class="sub">Empat proses datang pada t = 0 · BT: P1 = 53, P2 = 17, P3 = 68, P4 = 24 ms · n = 4</div>
+<p><b>1. Gantt Chart</b></p><div class="gt"><div class="p1" style="--w:20">P1<span>0</span></div><div class="p2" style="--w:17">P2<span>20</span></div><div class="p3" style="--w:20">P3<span>37</span></div><div class="p4" style="--w:20">P4<span>57</span></div><div class="p1" style="--w:20">P1<span>77</span></div><div class="p3" style="--w:20">P3<span>97</span></div><div class="p4" style="--w:4">P4<span>117</span></div><div class="p1" style="--w:13">P1<span>121</span></div><div class="p3" style="--w:20">P3<span>134</span></div><div class="p3" style="--w:8">P3<span>154</span><span class="e">162</span></div></div>
+<div class="eq" style="font-size:clamp(12px,calc(var(--u)*2),18px)">CT : P1 = 134 ms, P2 = 37 ms, P3 = 162 ms, P4 = 121 ms</div></section>
+<section class="s"><div class="tag">Soal 3 · Penyelesaian</div><h2>Turnaround Time dan Waiting Time</h2><div class="sub">TAT = CT − AT dan WT = TAT − BT</div>
+<div class="tw"><table><tr><th>Proses</th><th>BT</th><th>CT</th><th>TAT = CT − 0</th><th>WT = TAT − BT</th></tr><tr><td>P1</td><td>53</td><td>134</td><td><b>134 ms</b></td><td>134−53 = <b>81 ms</b></td></tr><tr><td>P2</td><td>17</td><td>37</td><td><b>37 ms</b></td><td>37−17 = <b>20 ms</b></td></tr><tr><td>P3</td><td>68</td><td>162</td><td><b>162 ms</b></td><td>162−68 = <b>94 ms</b></td></tr><tr><td>P4</td><td>24</td><td>121</td><td><b>121 ms</b></td><td>121−24 = <b>97 ms</b></td></tr></table></div>
+<div class="g g2" style="margin-top:1.2vh"><div class="c "><h3>Rata-rata TAT</h3><div class="eq"><span class="fr"><i>134+37+162+121</i><i>4</i></span> = <span class="fr"><i>454</i><i>4</i></span> = <b>113,5 ms</b></div></div><div class="c o"><h3>Rata-rata WT</h3><div class="eq"><span class="fr"><i>81+20+94+97</i><i>4</i></span> = <span class="fr"><i>292</i><i>4</i></span> = <b>73 ms</b></div></div></div></section>
+<section class="s"><div class="tag">Soal 4 · Bab II 2.7.5 Gambar 2-35, hal. 76</div><h2>Jumlah Context Switch</h2><div class="sub">Sebuah proses dengan process time T = 10; ukuran time quantum q = 12, 6, dan 1</div>
+<div class="c" style="margin-bottom:1.2vh"><h3>Rumus</h3><div class="eq">CS = ⌈<span class="fr"><i>T</i><i>q</i></span>⌉ − 1</div></div>
+<div class="g g3"><div class="c "><h3>q = 12</h3><div class="eq">CS1 = ⌈<span class="fr"><i>10</i><i>12</i></span>⌉ − 1<br>= 1 − 1<br>= <b>0</b></div></div><div class="c o"><h3>q = 6</h3><div class="eq">CS2 = ⌈<span class="fr"><i>10</i><i>6</i></span>⌉ − 1<br>= 2 − 1<br>= <b>1</b></div></div><div class="c "><h3>q = 1</h3><div class="eq">CS3 = ⌈<span class="fr"><i>10</i><i>1</i></span>⌉ − 1<br>= 10 − 1<br>= <b>9</b></div></div></div></section>
+<section class="s"><div class="tag">Soal 5 · Bab II 2.7.5, hal. 75–76</div><h2>Bagian Waktu CPU dan Batas Waktu Tunggu</h2><div class="sub">n = 4 proses di dalam ready queue · quantum q = 20 ms</div>
+<div class="g g2"><div class="c "><h3>1. Bagian waktu CPU</h3><div class="eq">P<sub>CPU</sub> = <span class="fr"><i>1</i><i>n</i></span> = <span class="fr"><i>1</i><i>4</i></span><br>= 0,25 = <b>25%</b></div><p>Tiap proses mendapat seperempat waktu CPU.</p></div><div class="c o"><h3>2. Batas maksimum waktu tunggu</h3><div class="eq">WT<sub>maks</sub> = (n − 1) × q<br>= (4 − 1) × 20<br>= 3 × 20 = <b>60 ms</b></div><p>Waktu tunggu terlama sebelum mendapat giliran CPU berikutnya.</p></div></div></section>
+<section class="s"><div class="tag">Rangkuman</div><h2>Hasil Akhir Kelima Soal</h2>
+<div class="tw"><table><tr><th>Soal</th><th>Hasil</th></tr>
+<tr><td>1</td><td>Total BT = 19 ms; Gantt Chart selesai pada t = 19</td></tr>
+<tr><td>2</td><td>WT: P1 = 9, P2 = 1, P3 = 5, P4 = 3, P5 = 9 ms; AWT = <b>5,4 ms</b></td></tr>
+<tr><td>3</td><td>TAT: 134, 37, 162, 121 (rata-rata <b>113,5 ms</b>); WT: 81, 20, 94, 97 (rata-rata <b>73 ms</b>)</td></tr>
+<tr><td>4</td><td>CS untuk q = 12, 6, 1 berturut-turut: <b>0, 1, 9</b></td></tr>
+<tr><td>5</td><td>P<sub>CPU</sub> = <b>25%</b>; WT<sub>maks</sub> = <b>60 ms</b></td></tr></table></div></section>
+<section class="s cover" style="text-align:center;align-items:center"><div class="tag">Penutup</div><h1>Terima Kasih</h1><div class="sub">Kelompok 1 · Mata Kuliah Sistem Operasi</div><p>Dosen Pengampu: Zulfahmi Indra, S.Si., M.Cs.</p><p style="margin-top:.6em">Program Studi Ilmu Komputer<br>Universitas Negeri Medan</p>
+<p style="margin-top:1.2em;max-width:720px;font-size:clamp(11px,calc(var(--u)*1.7),15px);color:var(--mu)">Daftar Pustaka: Hartono, Abdullah, D., Fadlisyah, &amp; Erliana, C. I. (2018). <i>Sistem operasi: Buku referensi informatika dan sistem informasi</i>. Sefa Bumi Persada.</p></section>
+</main>
+<nav id="bar"><button id="pv" aria-label="Sebelumnya">←</button><div id="pg"><i></i></div><span id="no"></span><button id="nx" aria-label="Berikutnya">→</button><button id="pdf" title="Unduh PDF">PDF</button><button id="fs" aria-label="Layar penuh">⛶</button></nav>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+<script>
+(function(){
+var S=[].slice.call(document.querySelectorAll('.s')),i=0,n=S.length;
+
+
+var cv=document.getElementById('bg'),cx=cv.getContext('2d'),P=[],W,H;
+function rs(){W=cv.width=innerWidth;H=cv.height=innerHeight}
+rs();addEventListener('resize',rs);
+for(var q=0;q<(innerWidth<600?35:70);q++)P.push({x:Math.random()*W,y:Math.random()*H,vx:(Math.random()-.5)*.4,vy:(Math.random()-.5)*.4});
+var rm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+function dr(){
+  var c=getComputedStyle(document.documentElement).getPropertyValue('--ac').trim()||'#00e5ff';
+  cx.clearRect(0,0,W,H);cx.fillStyle=c;cx.strokeStyle=c;
+  for(var a=0;a<P.length;a++){var p=P[a];if(!rm){p.x+=p.vx;p.y+=p.vy;if(p.x<0||p.x>W)p.vx*=-1;if(p.y<0||p.y>H)p.vy*=-1}
+    cx.globalAlpha=.6;cx.beginPath();cx.arc(p.x,p.y,1.6,0,6.28);cx.fill();
+    for(var b=a+1;b<P.length;b++){var d=Math.hypot(p.x-P[b].x,p.y-P[b].y);if(d<130){cx.globalAlpha=(1-d/130)*.28;cx.beginPath();cx.moveTo(p.x,p.y);cx.lineTo(P[b].x,P[b].y);cx.stroke()}}}
+  if(!rm)requestAnimationFrame(dr)
+}
+dr();
+S.forEach(function(s,j){s.setAttribute('data-n',String(j+1).padStart(2,'0'));
+  var k=0;s.querySelectorAll('.tag,h1,h2,.sub,.c,.lay div,.tw,.g>div,p').forEach(function(e){e.style.setProperty('--d',k++)})});
+function go(k){
+  i=Math.max(0,Math.min(n-1,k));
+  S.forEach(function(s,j){s.classList.toggle('on',j===i);s.classList.toggle('pv',j<i);});
+  S[i].scrollTop=0;
+  document.getElementById('no').textContent=(i+1)+' / '+n;
+  document.querySelector('#pg i').style.width=((i+1)/n*100)+'%';
+  try{history.replaceState(null,'','#s'+(i+1));}catch(e){}
+}
+document.getElementById('pv').onclick=function(){go(i-1)};
+document.getElementById('nx').onclick=function(){go(i+1)};
+document.getElementById('fs').onclick=function(){
+  var d=document.documentElement;
+  if(!document.fullscreenElement){(d.requestFullscreen||function(){}).call(d)}else{document.exitFullscreen()}
+};
+document.addEventListener('keydown',function(e){
+  var k=e.key;
+  if(k==='ArrowRight'||k==='PageDown'||k===' '){e.preventDefault();go(i+1)}
+  else if(k==='ArrowLeft'||k==='PageUp'){e.preventDefault();go(i-1)}
+  else if(k==='Home')go(0);else if(k==='End')go(n-1);
+  else if(k==='f'||k==='F')document.getElementById('fs').click();
+});
+var x0=null;
+document.addEventListener('touchstart',function(e){x0=e.touches[0].clientX},{passive:true});
+document.addEventListener('touchend',function(e){
+  if(x0===null)return;var dx=e.changedTouches[0].clientX-x0;
+  if(Math.abs(dx)>60)go(i+(dx<0?1:-1));x0=null;
+},{passive:true});
+
+var pb=document.getElementById('pdf'),dl=null;
+try{if(window.claude&&claude.use){claude.use('downloads').then(function(d){dl=d;if(d)pb.style.display='inline-block'}).catch(function(){})}}catch(e){}
+function wait(ms){return new Promise(function(r){setTimeout(r,ms)})}
+pb.onclick=async function(){
+  if(!dl||!window.html2canvas||!window.jspdf)return;
+  var no=document.getElementById('no'),old=no.textContent;pb.disabled=true;
+  var cap=document.createElement('div');cap.id='cap';document.body.appendChild(cap);
+  try{
+    var pdf=new jspdf.jsPDF({orientation:'landscape',unit:'px',format:[1280,720],compress:true});
+    for(var k=0;k<n;k++){
+      no.textContent='PDF '+(k+1)+'/'+n;
+      cap.innerHTML='';
+      var c=S[k].cloneNode(true);c.className=S[k].className.replace(/\b(on|pv)\b/g,'').trim();c.removeAttribute('style');
+      if(S[k].getAttribute('style'))c.setAttribute('style',S[k].getAttribute('style'));
+      cap.appendChild(c);
+      var pn=document.createElement('div');pn.className='pn';pn.textContent=(k+1)+' / '+n;cap.appendChild(pn);
+      var f=1;cap.style.setProperty('--u','7.2px');
+      while(c.scrollHeight>c.clientHeight+2&&f>.55){f-=.05;cap.style.setProperty('--u',(7.2*f)+'px')}
+      await wait(30);
+      var cv=await html2canvas(cap,{scale:1.5,backgroundColor:null,width:1280,height:720,windowWidth:1280,windowHeight:720,logging:false,onclone:function(d,el){el.style.left='0';el.style.top='0'}});
+      if(k)pdf.addPage([1280,720],'landscape');
+      pdf.addImage(cv.toDataURL('image/jpeg',.92),'JPEG',0,0,1280,720);
+    }
+    await dl.save({filename:'Soal-Round-Robin-Kelompok-1.pdf',data:pdf.output('blob')});
+  }catch(e){if(!e||e.code!=='declined')alert('PDF gagal dibuat. Coba lagi.')}
+  finally{cap.remove();pb.disabled=false;no.textContent=old}
+};
+var m=/^#s(\d+)$/.exec(location.hash);
+go(m?parseInt(m[1],10)-1:0);
+})();
+</script>
+</body>
+</html>
